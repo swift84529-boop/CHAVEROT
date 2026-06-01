@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>הזמנה לאירוסין - רבקי</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Hebrew:wght@300;400;600;700;900&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400;1,600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --rose: #c0416b;
+            --rose-light: #e8799a;
+            --rose-pale: #f7d0dc;
+            --blush: #fff0f4;
+            --deep: #3d0a1e;
+            --text: #5a1535;
+            --text-light: #8b3658;
+            --white-card: rgba(255,255,255,0.88);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body, html {
+            width: 100%;
+            min-height: 100%;
+            overflow-x: hidden;
+            font-family: 'Noto Serif Hebrew', serif;
+        }
+
+        /* ===== BACKGROUND ===== */
+        .bg {
+            position: fixed;
+            inset: 0;
+            z-index: -2;
+            background:
+                radial-gradient(ellipse 80% 60% at 20% 20%, rgba(255,200,220,0.5) 0%, transparent 70%),
+                radial-gradient(ellipse 60% 80% at 80% 80%, rgba(255,180,205,0.4) 0%, transparent 70%),
+                radial-gradient(ellipse 100% 100% at 50% 50%, #fce4ec 0%, #f8bbcf 100%);
+        }
+
+        /* Subtle texture */
+        .bg::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background-image: radial-gradient(circle at 1px 1px, rgba(192,65,107,0.04) 1px, transparent 0);
+            background-size: 28px 28px;
+        }
+
+        /* ===== CANVAS ===== */
+        #fireworksCanvas {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* ===== PETALS ===== */
+        .petal {
+            position: fixed;
+            pointer-events: none;
+            z-index: 1;
+            font-size: 1.2rem;
+            animation: petalFall linear infinite;
+            opacity: 0;
+        }
+
+        @keyframes petalFall {
+            0% { transform: translateY(-20px) rotate(0deg); opacity: 0.8; }
+            100% { transform: translateY(110vh) rotate(360deg); opacity: 0; }
+        }
+
+        /* ===== LAYOUT ===== */
+        .container {
+            position: relative;
+            z-index: 2;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+
+        /* ===== CARD ===== */
+        .card {
+            max-width: 600px;
+            width: 100%;
+            text-align: center;
+        }
+
+        .card-outer {
+            position: relative;
+            border-radius: 24px;
+            padding: 3px;
+            background: linear-gradient(135deg, #e8799a, #f7d0dc, #e8799a, #c0416b, #f7d0dc);
+            background-size: 300% 300%;
+            animation: gradientBorder 5s ease infinite;
+            box-shadow:
+                0 20px 60px rgba(192, 65, 107, 0.2),
+                0 4px 20px rgba(192, 65, 107, 0.15);
+        }
+
+        @keyframes gradientBorder {
+            0%,100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+
+        .card-inner {
+            background: var(--white-card);
+            border-radius: 22px;
+            padding: 55px 45px 50px;
+            backdrop-filter: blur(20px);
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Soft blush circles background */
+        .card-inner::before {
+            content: '';
+            position: absolute;
+            top: -60px; right: -60px;
+            width: 200px; height: 200px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(247,208,220,0.4) 0%, transparent 70%);
+            pointer-events: none;
+        }
+        .card-inner::after {
+            content: '';
+            position: absolute;
+            bottom: -80px; left: -80px;
+            width: 250px; height: 250px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(232,121,154,0.15) 0%, transparent 70%);
+            pointer-events: none;
+        }
+
+        /* ===== ANIMATIONS ===== */
+        @keyframes fadeSlideDown {
+            from { opacity: 0; transform: translateY(-30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes fadeSlideUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        @keyframes roseShimmer {
+            0% { background-position: 0% center; }
+            100% { background-position: 200% center; }
+        }
+        @keyframes floatIn {
+            0% { opacity: 0; transform: translateY(20px) scale(0.95); }
+            100% { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        /* ===== TOP FLOWERS ===== */
+        .flowers-top {
+            font-size: 1.8rem;
+            letter-spacing: 10px;
+            margin-bottom: 20px;
+            opacity: 0;
+            animation: fadeSlideDown 1s ease-out 0.2s forwards;
+        }
+
+        /* ===== TEXT STYLES ===== */
+        .opening-line {
+            font-size: 1.2rem;
+            font-weight: 300;
+            color: var(--text-light);
+            letter-spacing: 0.04em;
+            margin-bottom: 28px;
+            opacity: 0;
+            animation: fadeSlideDown 1.2s ease-out 0.4s forwards;
+        }
+
+        .names-block {
+            opacity: 0;
+            animation: fadeSlideDown 1.3s ease-out 0.6s forwards;
+            margin-bottom: 8px;
+        }
+
+        .name {
+            font-size: clamp(2.8rem, 8vw, 4rem);
+            font-weight: 700;
+            letter-spacing: 0.02em;
+            line-height: 1.1;
+            background: linear-gradient(135deg, #a0304e 0%, #e8799a 35%, #ffb3c6 50%, #e8799a 65%, #a0304e 100%);
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: roseShimmer 4s linear infinite;
+        }
+
+        .vav-style {
+            display: block;
+            font-family: 'Cormorant Garamond', serif;
+            font-style: italic;
+            font-size: 1.5rem;
+            font-weight: 400;
+            color: var(--rose);
+            -webkit-text-fill-color: var(--rose);
+            letter-spacing: 0.15em;
+            margin: 6px 0;
+            animation: none;
+            background: none;
+        }
+
+        /* ===== DIVIDER ===== */
+        .divider {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 26px 0;
+            opacity: 0;
+            animation: fadeIn 1.2s ease-out 1.2s forwards;
+        }
+        .divider-line {
+            flex: 1;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--rose-light), transparent);
+        }
+        .divider-center {
+            font-size: 1.1rem;
+            color: var(--rose-light);
+        }
+
+        /* ===== INFO ===== */
+        .info-section {
+            opacity: 0;
+            animation: fadeSlideUp 1.2s ease-out 1s forwards;
+        }
+
+        .date-line {
+            font-size: 1.25rem;
+            font-weight: 300;
+            color: var(--text-light);
+            margin-bottom: 10px;
+        }
+
+        .venue-name {
+            font-size: 1.8rem;
+            font-weight: 600;
+            color: var(--rose);
+            letter-spacing: 0.05em;
+            margin-bottom: 5px;
+        }
+
+        .venue-address {
+            font-size: 1.05rem;
+            font-weight: 300;
+            color: var(--text-light);
+        }
+
+        /* ===== TIME BADGE ===== */
+        .time-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 14px;
+            margin: 22px auto;
+            padding: 14px 38px;
+            border-radius: 50px;
+            background: linear-gradient(135deg, rgba(192,65,107,0.08), rgba(232,121,154,0.12));
+            border: 1.5px solid rgba(192,65,107,0.3);
+            opacity: 0;
+            animation: fadeSlideUp 1.2s ease-out 1.2s forwards;
+        }
+
+        .time-label {
+            font-size: 1rem;
+            font-weight: 300;
+            color: var(--text-light);
+            letter-spacing: 0.06em;
+        }
+
+        .time-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--rose);
+            font-family: 'Cormorant Garamond', serif;
+            letter-spacing: 0.1em;
+        }
+
+        /* ===== PERSONAL NOTE ===== */
+        .personal-note {
+            opacity: 0;
+            animation: fadeSlideUp 1.2s ease-out 1.4s forwards;
+            margin-top: 10px;
+        }
+
+        .personal-main {
+            font-size: 1.15rem;
+            font-weight: 300;
+            color: var(--text);
+        }
+
+        .personal-sig {
+            margin-top: 14px;
+            font-family: 'Cormorant Garamond', serif;
+            font-style: italic;
+            font-size: 1.5rem;
+            font-weight: 400;
+            color: var(--rose);
+        }
+
+        .personal-wait {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--rose);
+            margin-top: 6px;
+            letter-spacing: 0.03em;
+        }
+
+        /* ===== FLOWERS ROW ===== */
+        .flowers-row {
+            font-size: 1.3rem;
+            letter-spacing: 6px;
+            margin: 18px 0 0;
+            color: var(--rose-light);
+            opacity: 0;
+            animation: fadeIn 1.2s ease-out 1.5s forwards;
+        }
+
+        /* ===== CALENDAR BTN ===== */
+        .calendar-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 26px;
+            padding: 14px 40px;
+            background: linear-gradient(135deg, #c0416b, #e8799a);
+            color: white;
+            font-family: 'Noto Serif Hebrew', serif;
+            font-size: 1.1rem;
+            font-weight: 600;
+            letter-spacing: 0.06em;
+            text-decoration: none;
+            border-radius: 50px;
+            border: none;
+            cursor: pointer;
+            transition: all 0.35s ease;
+            box-shadow: 0 8px 25px rgba(192,65,107,0.3);
+            opacity: 0;
+            animation: fadeSlideUp 1.2s ease-out 1.6s forwards;
+        }
+
+        .calendar-btn:hover {
+            transform: translateY(-3px) scale(1.04);
+            box-shadow: 0 14px 35px rgba(192,65,107,0.45);
+            background: linear-gradient(135deg, #a0304e, #d4668a);
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 500px) {
+            .card-inner { padding: 45px 24px 40px; }
+            .name { font-size: 2.6rem; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="bg"></div>
+<canvas id="fireworksCanvas"></canvas>
+
+<div class="container">
+    <div class="card">
+        <div class="card-outer">
+            <div class="card-inner">
+
+                <div class="flowers-top">🌸 🌷 🌸</div>
+
+                <p class="opening-line">מתרגשת ושמחה להזמינכן לשמחת האירוסין שלי!</p>
+
+                <div class="names-block">
+                    <div class="name">ברוך ישראל</div>
+                    <span class="vav-style">עב"ג</span>
+                    <div class="name">רבקה</div>
+                </div>
+
+                <div class="divider">
+                    <div class="divider-line"></div>
+                    <span class="divider-center">🌷</span>
+                    <div class="divider-line"></div>
+                </div>
+
+                <div class="info-section">
+                    <p class="date-line">ביום שני · כ״ג סיוון תשפ״ה</p>
+                    <p class="venue-name">אולמי "אור אברהם"</p>
+                    <p class="venue-address">רח׳ הרב הירש 19 · בני ברק</p>
+                </div>
+
+                <div class="time-badge">
+                    <span class="time-label">מחכה לכן בשעה</span>
+                    <span class="time-value">20:00</span>
+                </div>
+
+                <div class="divider" style="animation-delay: 1.35s;">
+                    <div class="divider-line"></div>
+                    <span class="divider-center">🌸</span>
+                    <div class="divider-line"></div>
+                </div>
+
+                <div class="personal-note">
+                    <p class="personal-main">אשמח לראותכן משתתפות בשמחתי</p>
+                    <p class="personal-wait">מחכה לכן מאד! 💕</p>
+                    <p class="personal-sig">— רבקי —</p>
+                </div>
+
+                <div class="flowers-row">🌸 🌷 💐 🌷 🌸</div>
+
+                <a href="https://calendar.google.com/calendar/render?action=TEMPLATE&text=אירוסין+-+ברוך+ורבקה&details=מחכה+לכן+בשעה+20:00!&location=אולמי+אור+אברהם,+הרב+הירש+19,+בני+ברק&dates=20250623T170000Z/20250623T200000Z" target="_blank" class="calendar-btn">
+                    📅 &nbsp;שמירה ביומן
+                </a>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// ===== PETALS =====
+const petalEmojis = ['🌸','🌷','🌺','💮'];
+for (let i = 0; i < 18; i++) {
+    const p = document.createElement('div');
+    p.className = 'petal';
+    p.textContent = petalEmojis[Math.floor(Math.random() * petalEmojis.length)];
+    p.style.left = `${Math.random() * 100}vw`;
+    p.style.animationDuration = `${Math.random() * 8 + 8}s`;
+    p.style.animationDelay = `${Math.random() * 12}s`;
+    p.style.fontSize = `${Math.random() * 0.8 + 0.8}rem`;
+    document.body.appendChild(p);
+}
+
+// ===== FIREWORKS =====
+const canvas = document.getElementById('fireworksCanvas');
+const ctx = canvas.getContext('2d');
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+let particles = [];
+const colors = ['#f48fb1','#ff4081','#ffffff','#c2185b','#ff80ab','#ffb3c6','#ff69b4','#fce4ec'];
+
+class Particle {
+    constructor(x, y, color, angle, speed) {
+        this.x = x; this.y = y; this.color = color;
+        this.vx = Math.cos(angle) * speed;
+        this.vy = Math.sin(angle) * speed;
+        this.alpha = 1;
+        this.friction = 0.96;
+        this.gravity = 0.035;
+        this.size = Math.random() * 3 + 1;
+    }
+    update() {
+        this.vx *= this.friction; this.vy *= this.friction;
+        this.vy += this.gravity;
+        this.x += this.vx; this.y += this.vy;
+        this.alpha -= 0.008;
+    }
+    draw() {
+        ctx.globalAlpha = Math.max(0, this.alpha);
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+        ctx.fillStyle = this.color;
+        ctx.fill();
+    }
+}
+
+class Trail {
+    constructor(x, y, tx, ty) {
+        this.x = x; this.y = y; this.tx = tx; this.ty = ty;
+        this.progress = 0; this.speed = 0.035; this.done = false; this.trail = [];
+    }
+    update() {
+        this.progress += this.speed;
+        if (this.progress >= 1) { this.done = true; createBurst(this.tx, this.ty); return; }
+        const cx = this.x + (this.tx - this.x) * this.progress;
+        const cy = this.y + (this.ty - this.y) * this.progress;
+        this.trail.push({x: cx, y: cy, a: 1});
+    }
+    draw() {
+        this.trail.forEach((p, i) => {
+            p.a -= 0.06;
+            if (p.a <= 0) { this.trail.splice(i, 1); return; }
+            ctx.globalAlpha = p.a * 0.5;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, 1.5, 0, Math.PI * 2);
+            ctx.fillStyle = '#ff80ab';
+            ctx.fill();
+        });
+    }
+}
+
+let trails = [];
+
+function createBurst(x, y) {
+    const count = 90;
+    for (let i = 0; i < count; i++) {
+        const angle = (i / count) * Math.PI * 2;
+        const speed = Math.random() * 6 + 1.5;
+        const color = colors[Math.floor(Math.random() * colors.length)];
+        particles.push(new Particle(x, y, color, angle, speed));
+    }
+}
+
+function launchFirework() {
+    const x = window.innerWidth * 0.5 + (Math.random() - 0.5) * window.innerWidth * 0.75;
+    const ty = Math.random() * (window.innerHeight * 0.45);
+    trails.push(new Trail(x, window.innerHeight, x + (Math.random()-0.5)*80, ty));
+}
+
+function animate() {
+    requestAnimationFrame(animate);
+    ctx.fillStyle = 'rgba(252, 228, 236, 0.15)';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    trails = trails.filter(t => { t.update(); t.draw(); return !t.done; });
+    particles = particles.filter(p => { p.update(); p.draw(); return p.alpha > 0; });
+    ctx.globalAlpha = 1;
+}
+
+window.addEventListener('resize', () => { canvas.width = window.innerWidth; canvas.height = window.innerHeight; });
+
+window.onload = () => {
+    animate();
+    setTimeout(() => launchFirework(), 400);
+    setTimeout(() => launchFirework(), 1000);
+    setTimeout(() => launchFirework(), 1700);
+    setTimeout(() => launchFirework(), 2500);
+    setInterval(() => { if (Math.random() < 0.5) launchFirework(); }, 1100);
+};
+</script>
+</body>
+</html>
+
+<!-- Injection By NetFree -->
+<script src="//netfree.link/injection-script/go-payment.js" type="text/javascript" async ></script>
+<script src="//netfree.link/injection-script/popup-card-init.js" type="text/javascript" async ></script>
